@@ -59,7 +59,7 @@ def view_note(request, hashcode):
     raw_with_del = apply_strikethrough(note.content)
 
     # THEN convert with standard Markdown (no strikethrough extension)
-    md = markdown.Markdown(extensions=['fenced_code', 'tables'])
+    md = markdown.Markdown(extensions=['fenced_code', 'tables', 'nl2br'])
     html_content = md.convert(raw_with_del)
     html_content = process_markdown_links(html_content)
     
