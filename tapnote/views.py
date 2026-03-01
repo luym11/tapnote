@@ -87,7 +87,10 @@ def edit_note(request, hashcode):
             note.save()
             return redirect('view_note', hashcode=note.hashcode)
     
-    return render(request, 'tapnote/editor.html', {'note': note})
+    return render(request, 'tapnote/editor.html', {
+        'note': note,
+        'url_token': url_token,
+    })
 
 def handler404(request, exception):
     return render(request, 'tapnote/404.html', status=404)

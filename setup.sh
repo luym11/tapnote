@@ -17,5 +17,5 @@ if [ -f "openai_helper.py" ]; then
 fi
 
 # 4) Build & run containers
-docker-compose build --no-cache
-docker-compose up -d
+docker compose build --no-cache
+docker compose up -d
