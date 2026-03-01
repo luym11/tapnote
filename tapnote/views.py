@@ -1,7 +1,9 @@
 import markdown
+from datetime import timedelta
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import Http404
 from django.views.decorators.csrf import csrf_exempt
+from django.utils import timezone
 from .models import Note
 import re
 
@@ -61,16 +63,20 @@ def view_note(request, hashcode):
     html_content = md.convert(raw_with_del)
     html_content = process_markdown_links(html_content)
     
-    can_edit = (
-        request.COOKIES.get(f'edit_token_{note.hashcode}') == note.edit_token or
-        request.GET.get('token') == note.edit_token
-    )
-    
-    return render(request, 'tapnote/view_note.html', {
+    cookie_token = request.COOKIES.get(f'edit_token_{note.hashcode}')
+    url_token = request.GET.get('token')
+    can_edit = (cookie_token == note.edit_token or url_token == note.edit_token)
+    is_editing = bool(note.editing_until and note.editing_until > timezone.now())
+
+    response = render(request, 'tapnote/view_note.html', {
         'note': note,
         'content': html_content,
         'can_edit': can_edit,
+        'is_editing': is_editing,
     })
+    if url_token == note.edit_token and cookie_token != note.edit_token:
+        response.set_cookie(f'edit_token_{note.hashcode}', note.edit_token, max_age=31536000)
+    return response
 
 def edit_note(request, hashcode):
     note = get_object_or_404(Note, hashcode=hashcode)
@@ -84,9 +90,12 @@ def edit_note(request, hashcode):
         content = request.POST.get('content', '').strip()
         if content:
             note.content = content
+            note.editing_until = None
             note.save()
             return redirect('view_note', hashcode=note.hashcode)
     
+    note.editing_until = timezone.now() + timedelta(minutes=15)
+    note.save(update_fields=['editing_until'])
     return render(request, 'tapnote/editor.html', {
         'note': note,
         'url_token': url_token,

@@ -6,6 +6,7 @@ class Note(models.Model):
     hashcode = models.CharField(max_length=32, unique=True)
     content = models.TextField()
     edit_token = models.CharField(max_length=64)
+    editing_until = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
 

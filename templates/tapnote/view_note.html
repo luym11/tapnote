@@ -2,6 +2,11 @@
 
 {% block content %}
 <div class="container mx-auto px-4 py-8 max-w-3xl">
+    {% if is_editing %}
+    <div class="mb-6 rounded-md border-2 border-black bg-yellow-200 px-4 py-3 text-sm font-bold text-black">
+        Currently editing
+    </div>
+    {% endif %}
     {% if can_edit %}
     <div class="flex justify-end mb-8">
         <a href="{% url 'edit_note' note.hashcode %}?token={{ note.edit_token }}" class="px-6 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors">
